@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum DealStatus {
+  CREATED
+  FUNDED
+  COMPLETED
+  RELEASED
+  REFUNDED
+  DISPUTED
+}
+
+model Deal {
+  id            String     @id @default(cuid())
+  dealIdOnChain Int        @unique
+  clientWallet  String
+  sellerWallet  String
+  token         String
+  amount        String     // store as wei string
+  status        DealStatus @default(CREATED)
+
+  txCreate   String?
+  txFund     String?
+  txComplete String?
+  txRelease  String?
+  txRefund   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
