@@ -1,0 +1,34 @@
+const [s] = await ethers.getSigners(); s.address
+console.log("completed");
+await tx.wait();
+// ⚠️ Thistx = await escrow.connect(client).markCompleted(dealId);
+// 4) markCompleted (seller must call; here seller==admin==that wallet)
+console.log("funded");
+await tx.wait();
+tx = await escrow.connect(client).fund(dealId);
+// 3) fund
+console.log("approved");
+await tx.wait();
+tx = await token.connect(client).approve(escrow.target, amount);
+// 2) approve
+console.log("dealId:", dealId.toString());
+const dealId = await escrow.dealCount();
+await tx.wait();
+let tx = await escrow.connect(client).createDeal(seller, token.target, amount);
+// 1) create deal
+const amount = ethers.parseUnits("1", 18);
+const seller = "0x3f1044F6D90f9F48CF4eA1CEE1634c76394d23D1";
+// seller = admin wallet (demo)
+const [client] = await ethers.getSigners();
+const token = awaitEN_ADDRESS);
+const escrow = await ethers.getContractAt("Escrow", process.env.ESCROW_ADDRESS);
+console.log("dealId:", dealId.toString());
+const dealId = await escrow.dealCount();
+console.log("tx:", r.hash);
+const r = await tx.wait();
+const tx = await escrow.connect(client).createDeal(seller, token.target, amount);
+const amount = ethers.parseUnits("1", 18);  // ✅ এখানে amount change করতে পারো
+const seller = "0xYourSellerWalletAddress"; // ✅ এখানে change
+const [client] = await ethers.getSigner
+const token = await ethers.getContractAt("TestToken", process.env.TOKEN_ADDRESS);
+const escrow = await ethers.getContractAt("Escrow", process.env.ESCROW_ADDRESS);
