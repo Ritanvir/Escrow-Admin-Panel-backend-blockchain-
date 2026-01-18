@@ -23,6 +23,30 @@ import type {
   TypedContractMethod,
 } from "../common";
 
+export declare namespace Escrow {
+  export type DealStruct = {
+    client: AddressLike;
+    seller: AddressLike;
+    token: AddressLike;
+    amount: BigNumberish;
+    status: BigNumberish;
+  };
+
+  export type DealStructOutput = [
+    client: string,
+    seller: string,
+    token: string,
+    amount: bigint,
+    status: bigint
+  ] & {
+    client: string;
+    seller: string;
+    token: string;
+    amount: bigint;
+    status: bigint;
+  };
+}
+
 export interface EscrowInterface extends Interface {
   getFunction(
     nameOrSignature:
@@ -30,17 +54,21 @@ export interface EscrowInterface extends Interface {
       | "adminRelease"
       | "createDeal"
       | "dealCount"
-      | "deals"
+      | "dealExists"
       | "dispute"
       | "fund"
+      | "getDeal"
       | "markCompleted"
       | "owner"
       | "renounceOwnership"
+      | "setAdmin"
+      | "statusOf"
       | "transferOwnership"
   ): FunctionFragment;
 
   getEvent(
     nameOrSignatureOrTopic:
+      | "AdminUpdated"
       | "Completed"
       | "DealCreated"
       | "Disputed"
@@ -63,12 +91,19 @@ export interface EscrowInterface extends Interface {
     values: [AddressLike, AddressLike, BigNumberish]
   ): string;
   encodeFunctionData(functionFragment: "dealCount", values?: undefined): string;
-  encodeFunctionData(functionFragment: "deals", values: [BigNumberish]): string;
+  encodeFunctionData(
+    functionFragment: "dealExists",
+    values: [BigNumberish]
+  ): string;
   encodeFunctionData(
     functionFragment: "dispute",
     values: [BigNumberish]
   ): string;
   encodeFunctionData(functionFragment: "fund", values: [BigNumberish]): string;
+  encodeFunctionData(
+    functionFragment: "getDeal",
+    values: [BigNumberish]
+  ): string;
   encodeFunctionData(
     functionFragment: "markCompleted",
     values: [BigNumberish]
@@ -77,6 +112,14 @@ export interface EscrowInterface extends Interface {
   encodeFunctionData(
     functionFragment: "renounceOwnership",
     values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "setAdmin",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "statusOf",
+    values: [BigNumberish]
   ): string;
   encodeFunctionData(
     functionFragment: "transferOwnership",
@@ -93,9 +136,10 @@ export interface EscrowInterface extends Interface {
   ): Result;
   decodeFunctionResult(functionFragment: "createDeal", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "dealCount", data: BytesLike): Result;
-  decodeFunctionResult(functionFragment: "deals", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "dealExists", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "dispute", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "fund", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "getDeal", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "markCompleted",
     data: BytesLike
@@ -105,10 +149,25 @@ export interface EscrowInterface extends Interface {
     functionFragment: "renounceOwnership",
     data: BytesLike
   ): Result;
+  decodeFunctionResult(functionFragment: "setAdmin", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "statusOf", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "transferOwnership",
     data: BytesLike
   ): Result;
+}
+
+export namespace AdminUpdatedEvent {
+  export type InputTuple = [oldAdmin: AddressLike, newAdmin: AddressLike];
+  export type OutputTuple = [oldAdmin: string, newAdmin: string];
+  export interface OutputObject {
+    oldAdmin: string;
+    newAdmin: string;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
 }
 
 export namespace CompletedEvent {
@@ -275,23 +334,17 @@ export interface Escrow extends BaseContract {
 
   dealCount: TypedContractMethod<[], [bigint], "view">;
 
-  deals: TypedContractMethod<
-    [arg0: BigNumberish],
-    [
-      [string, string, string, bigint, bigint] & {
-        client: string;
-        seller: string;
-        token: string;
-        amount: bigint;
-        status: bigint;
-      }
-    ],
-    "view"
-  >;
+  dealExists: TypedContractMethod<[dealId: BigNumberish], [boolean], "view">;
 
   dispute: TypedContractMethod<[dealId: BigNumberish], [void], "nonpayable">;
 
   fund: TypedContractMethod<[dealId: BigNumberish], [void], "nonpayable">;
+
+  getDeal: TypedContractMethod<
+    [dealId: BigNumberish],
+    [Escrow.DealStructOutput],
+    "view"
+  >;
 
   markCompleted: TypedContractMethod<
     [dealId: BigNumberish],
@@ -302,6 +355,10 @@ export interface Escrow extends BaseContract {
   owner: TypedContractMethod<[], [string], "view">;
 
   renounceOwnership: TypedContractMethod<[], [void], "nonpayable">;
+
+  setAdmin: TypedContractMethod<[newAdmin: AddressLike], [void], "nonpayable">;
+
+  statusOf: TypedContractMethod<[dealId: BigNumberish], [bigint], "view">;
 
   transferOwnership: TypedContractMethod<
     [newOwner: AddressLike],
@@ -330,26 +387,21 @@ export interface Escrow extends BaseContract {
     nameOrSignature: "dealCount"
   ): TypedContractMethod<[], [bigint], "view">;
   getFunction(
-    nameOrSignature: "deals"
-  ): TypedContractMethod<
-    [arg0: BigNumberish],
-    [
-      [string, string, string, bigint, bigint] & {
-        client: string;
-        seller: string;
-        token: string;
-        amount: bigint;
-        status: bigint;
-      }
-    ],
-    "view"
-  >;
+    nameOrSignature: "dealExists"
+  ): TypedContractMethod<[dealId: BigNumberish], [boolean], "view">;
   getFunction(
     nameOrSignature: "dispute"
   ): TypedContractMethod<[dealId: BigNumberish], [void], "nonpayable">;
   getFunction(
     nameOrSignature: "fund"
   ): TypedContractMethod<[dealId: BigNumberish], [void], "nonpayable">;
+  getFunction(
+    nameOrSignature: "getDeal"
+  ): TypedContractMethod<
+    [dealId: BigNumberish],
+    [Escrow.DealStructOutput],
+    "view"
+  >;
   getFunction(
     nameOrSignature: "markCompleted"
   ): TypedContractMethod<[dealId: BigNumberish], [void], "nonpayable">;
@@ -360,9 +412,22 @@ export interface Escrow extends BaseContract {
     nameOrSignature: "renounceOwnership"
   ): TypedContractMethod<[], [void], "nonpayable">;
   getFunction(
+    nameOrSignature: "setAdmin"
+  ): TypedContractMethod<[newAdmin: AddressLike], [void], "nonpayable">;
+  getFunction(
+    nameOrSignature: "statusOf"
+  ): TypedContractMethod<[dealId: BigNumberish], [bigint], "view">;
+  getFunction(
     nameOrSignature: "transferOwnership"
   ): TypedContractMethod<[newOwner: AddressLike], [void], "nonpayable">;
 
+  getEvent(
+    key: "AdminUpdated"
+  ): TypedContractEvent<
+    AdminUpdatedEvent.InputTuple,
+    AdminUpdatedEvent.OutputTuple,
+    AdminUpdatedEvent.OutputObject
+  >;
   getEvent(
     key: "Completed"
   ): TypedContractEvent<
@@ -414,6 +479,17 @@ export interface Escrow extends BaseContract {
   >;
 
   filters: {
+    "AdminUpdated(address,address)": TypedContractEvent<
+      AdminUpdatedEvent.InputTuple,
+      AdminUpdatedEvent.OutputTuple,
+      AdminUpdatedEvent.OutputObject
+    >;
+    AdminUpdated: TypedContractEvent<
+      AdminUpdatedEvent.InputTuple,
+      AdminUpdatedEvent.OutputTuple,
+      AdminUpdatedEvent.OutputObject
+    >;
+
     "Completed(uint256)": TypedContractEvent<
       CompletedEvent.InputTuple,
       CompletedEvent.OutputTuple,

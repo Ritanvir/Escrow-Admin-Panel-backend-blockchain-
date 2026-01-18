@@ -7,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 enum DealStatus {
   CREATED
   FUNDED
@@ -23,7 +22,7 @@ model Deal {
   clientWallet  String
   sellerWallet  String
   token         String
-  amount        String     // store as wei string
+  amount        String
   status        DealStatus @default(CREATED)
 
   txCreate   String?
@@ -31,6 +30,13 @@ model Deal {
   txComplete String?
   txRelease  String?
   txRefund   String?
+
+  // ✅ AI risk fields
+  riskScore             Int?
+  riskLevel             String?
+  riskReasons           String[] @default([])
+  riskRecommendedAction String?
+  riskUpdatedAt         DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

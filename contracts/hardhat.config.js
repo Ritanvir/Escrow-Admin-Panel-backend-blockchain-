@@ -4,7 +4,7 @@ import * as dotenv from "dotenv";
 
 dotenv.config();
 
-const config: HardhatUserConfig = {
+const config = {
   solidity: {
     version: "0.8.24",
     settings: {
@@ -19,12 +19,7 @@ const config: HardhatUserConfig = {
     },
   },
 
-  // ✅ Remove custom paths to avoid mismatch.
-  // Hardhat defaults:
-  // sources: "./contracts"
-  // tests: "./test"
-  // cache: "./cache"
-  // artifacts: "./artifacts"
+ 
 };
 
 export default config;
